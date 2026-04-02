@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Zone" />
+<title>Trading Zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0f1419;
+    --border: #1e2830;
+    --border-bright: #2e4050;
+    --text: #e8edf2;
+    --muted: #4a5968;
+    --muted2: #2a3540;
+    --accent: #00d4ff;
+    --accent-dim: rgba(0, 212, 255, 0.08);
+    --accent-dim2: rgba(0, 212, 255, 0.15);
+    --green: #00e5a0;
+    --green-dim: rgba(0, 229, 160, 0.08);
+    --green-dim2: rgba(0, 229, 160, 0.15);
+    --warn: #ff6b35;
+    --mono: 'DM Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 40px;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 40px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .header-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  .header-title {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .header-title span {
+    color: var(--accent);
+  }
+
+  .header-sub {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── QUOTE CARD ── */
+  .quote-card {
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 16px 18px;
+    margin-bottom: 28px;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .quote-text {
+    font-size: 12px;
+    line-height: 1.7;
+    color: rgba(232,237,242,0.75);
+    font-style: italic;
+  }
+
+  .quote-author {
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-section {
+    margin-bottom: 20px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .progress-count {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .progress-bar-bg {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── CHECKLIST ── */
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .check-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .check-item:active {
+    transform: scale(0.99);
+  }
+
+  .check-item.checked {
+    background: var(--green-dim);
+    border-color: rgba(0, 229, 160, 0.3);
+  }
+
+  .check-item:not(.checked):hover {
+    border-color: var(--border-bright);
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--muted);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .check-item.checked .checkbox {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .check-mark {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .check-item.checked .check-mark {
+    opacity: 1;
+  }
+
+  .check-content {
+    flex: 1;
+  }
+
+  .check-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+
+  .check-item.checked .check-title {
+    color: var(--green);
+  }
+
+  .check-emoji {
+    font-size: 13px;
+  }
+
+  .check-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    transition: color 0.2s;
+  }
+
+  .check-item.checked .check-desc {
+    color: rgba(0, 229, 160, 0.5);
+  }
+
+  /* ── CTA BUTTON ── */
+  .cta-section {
+    margin-bottom: 32px;
+  }
+
+  .cta-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-btn:disabled {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  .cta-btn.ready {
+    background: var(--green);
+    color: #040a07;
+    box-shadow: 0 0 30px rgba(0,229,160,0.3);
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .cta-btn.ready:hover {
+    background: #00ffb3;
+    box-shadow: 0 0 50px rgba(0,229,160,0.5);
+  }
+
+  .cta-btn.ready:active {
+    transform: scale(0.98);
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,229,160,0.25); }
+    50% { box-shadow: 0 0 40px rgba(0,229,160,0.45); }
+  }
+
+  /* ── ZONE STATE ── */
+  .zone-state {
+    display: none;
+    animation: zoneIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .zone-state.active {
+    display: block;
+  }
+
+  @keyframes zoneIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .zone-card {
+    background: var(--green-dim2);
+    border: 1px solid rgba(0,229,160,0.35);
+    border-radius: 8px;
+    padding: 28px 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .zone-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .zone-title {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--green);
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+
+  .zone-desc {
+    font-size: 11px;
+    color: rgba(0,229,160,0.6);
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+  }
+
+  .zone-desc strong {
+    color: var(--green);
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--border-bright);
+    color: var(--text);
+  }
+
+  /* ── PRINCIPLES SECTION ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .principles-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+
+  .principle-item {
+    background: var(--surface);
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .principle-num {
+    font-size: 10px;
+    color: var(--accent);
+    padding-top: 2px;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  .principle-text {
+    font-size: 12px;
+    color: rgba(232,237,242,0.65);
+    line-height: 1.65;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    font-size: 10px;
+    color: var(--muted2);
+    text-align: center;
+    letter-spacing: 0.1em;
+    padding-top: 8px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .check-item {
+    animation: fadeIn 0.4s ease both;
+  }
+  .check-item:nth-child(1) { animation-delay: 0.05s; }
+  .check-item:nth-child(2) { animation-delay: 0.1s; }
+  .check-item:nth-child(3) { animation-delay: 0.15s; }
+  .check-item:nth-child(4) { animation-delay: 0.2s; }
+  .check-item:nth-child(5) { animation-delay: 0.25s; }
+  .check-item:nth-child(6) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-label">Pre-Trade Protocol</div>
+    <h1 class="header-title">Trading <span>Zone</span></h1>
+    <div class="header-sub">Mark Douglas · Trading in the Zone</div>
+  </div>
+
+  <!-- Quote -->
+  <div class="quote-card" id="quoteCard">
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-author">— Mark Douglas</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">Checklist</span>
+      <span class="progress-count" id="progressCount">0 / 6</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- Checklist -->
+  <div class="checklist" id="checklist">
+    <div class="check-item" data-id="1">
+      <div class="checkbox">
+        <svg class="check-mark" width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="#040a07" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-content">
+        <div class="check-title"><span class="check-emoji">🎲</span> 확률적 사고</div>
+        <div class="check-desc">이 트레이드의 결과를 알 필요가 없다. 100번의 흐름만 플러스면 된다.</div>
+      </div>
+    </div>
+    <div class="check-item" data-id="2">
+      <div class="checkbox">
+        <svg class="check-mark" width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="#040a07" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-content">
+        <div class="check-title"><span class="check-emoji">✂️</span> 손절 라인 확정</div>
+        <div class="check-desc">진입 전에 손절 라인을 정했는가? 진입 후엔 절대 바꾸지 않는다.</div>
+      </div>
+    </div>
+    <div class="check-item" data-id="3">
+      <div class="checkbox">
+        <svg class="check-mark" width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="#040a07" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-content">
+        <div class="check-title"><span class="check-emoji">🎯</span> 셋업 확인</div>
+        <div class="check-desc">내가 정의한 엣지(셋업 조건)가 충족되었는가? 아니면 FOMO인가?</div>
+      </div>
+    </div>
+    <div class="check-item" data-id="4">
+      <div class="checkbox">
+        <svg class="check-mark" width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="#040a07" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-content">
+        <div class="check-title"><span class="check-emoji">🧘</span> 감정 상태 점검</div>
+        <div class="check-desc">지금 두려움이나 흥분 상태인가? 그렇다면 포지션 크기를 줄여라.</div>
+      </div>
+    </div>
+    <div class="check-item" data-id="5">
+      <div class="checkbox">
+        <svg class="check-mark" width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="#040a07" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-content">
+        <div class="check-title"><span class="check-emoji">📏</span> 포지션 크기</div>
+        <div class="check-desc">오늘 최대 손실 한도를 넘지 않는 크기인가?</div>
+      </div>
+    </div>
+    <div class="check-item" data-id="6">
+      <div class="checkbox">
+        <svg class="check-mark" width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="#040a07" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-content">
+        <div class="check-title"><span class="check-emoji">📋</span> 규칙 준수 다짐</div>
+        <div class="check-desc">오늘 성공 기준은 '수익'이 아닌 '규칙 준수'다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-section" id="ctaSection">
+    <button class="cta-btn" id="ctaBtn" disabled>6개 항목을 모두 체크하세요</button>
+  </div>
+
+  <!-- Zone State -->
+  <div class="zone-state" id="zoneState">
+    <div class="zone-card">
+      <span class="zone-icon">🧘</span>
+      <div class="zone-title">Zone 진입 완료</div>
+      <div class="zone-desc">
+        오늘의 성공 기준은 <strong>규칙 준수</strong>다.<br/>
+        수익도 손실도 기준이 아니다.<br/>
+        시장은 항상 옳다. 흐름을 따라라.
+      </div>
+    </div>
+    <button class="reset-btn" id="resetBtn">↺ 다시 시작</button>
+  </div>
+
+  <!-- Divider -->
+  <div class="divider"></div>
+
+  <!-- Zone Principles -->
+  <div class="section-label">Five Fundamental Truths</div>
+  <div class="principles-grid">
+    <div class="principle-item">
+      <span class="principle-num">01</span>
+      <span class="principle-text">어떤 순간에도 무슨 일이든 일어날 수 있다.</span>
+    </div>
+    <div class="principle-item">
+      <span class="principle-num">02</span>
+      <span class="principle-text">돈을 벌기 위해 매 트레이드의 결과를 알 필요가 없다.</span>
+    </div>
+    <div class="principle-item">
+      <span class="principle-num">03</span>
+      <span class="principle-text">이익과 손실의 분포는 무작위하다.</span>
+    </div>
+    <div class="principle-item">
+      <span class="principle-num">04</span>
+      <span class="principle-text">엣지란 다음 결과가 아닌, 결과들의 확률적 우위다.</span>
+    </div>
+    <div class="principle-item">
+      <span class="principle-num">05</span>
+      <span class="principle-text">모든 순간은 고유하다 — 같아 보여도 동일하지 않다.</span>
+    </div>
+  </div>
+
+  <div class="footer">Trading in the Zone · Mark Douglas</div>
+</div>
+
+<script>
+  const quotes = [
+    "나는 다음 트레이드의 결과를 모른다. 그래도 괜찮다.",
+    "손실은 실패가 아니다. 시스템이 작동한 것이다.",
+    "시장은 항상 옳다. 내 예측이 틀린 게 아니라, 시장이 다른 방향을 선택한 것이다.",
+    "연속 손실 후에도 다음 셋업은 동일하게 실행한다.",
+    "Zone은 결과가 아닌 과정에 집중하는 상태다.",
+    "두려움이 느껴지면 포지션을 줄이고, 차트를 닫아라.",
+  ];
+
+  // Random quote
+  const q = quotes[Math.floor(Math.random() * quotes.length)];
+  document.getElementById('quoteText').textContent = `"${q}"`;
+
+  const checked = new Set();
+  const total = 6;
+
+  function updateUI() {
+    const count = checked.size;
+    document.getElementById('progressCount').textContent = `${count} / ${total}`;
+    document.getElementById('progressFill').style.width = `${(count / total) * 100}%`;
+
+    const btn = document.getElementById('ctaBtn');
+    if (count === total) {
+      btn.disabled = false;
+      btn.classList.add('ready');
+      btn.textContent = '✦ Zone 진입 — 트레이딩 시작';
+    } else {
+      btn.disabled = true;
+      btn.classList.remove('ready');
+      btn.textContent = `${total - count}개 항목 남음`;
+    }
+  }
+
+  document.querySelectorAll('.check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (document.getElementById('zoneState').classList.contains('active')) return;
+      const id = item.dataset.id;
+      if (checked.has(id)) {
+        checked.delete(id);
+        item.classList.remove('checked');
+      } else {
+        checked.add(id);
+        item.classList.add('checked');
+      }
+      updateUI();
+    });
+  });
+
+  document.getElementById('ctaBtn').addEventListener('click', () => {
+    if (checked.size < total) return;
+    document.getElementById('ctaSection').style.display = 'none';
+    document.getElementById('zoneState').classList.add('active');
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    checked.clear();
+    document.querySelectorAll('.check-item').forEach(i => i.classList.remove('checked'));
+    document.getElementById('zoneState').classList.remove('active');
+    document.getElementById('ctaSection').style.display = 'block';
+    // New random quote
+    const nq = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById('quoteText').textContent = `"${nq}"`;
+    updateUI();
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
