@@ -1,0 +1,3 @@
+backtest/data/
+backtest/output/ntfs_daily.csv
+__pycache__/
